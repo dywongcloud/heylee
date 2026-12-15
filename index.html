@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gloria The Hippo — Interactive Storybook</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Caveat:wght@500;600&display=swap');
+
+    :root {
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-hand: 'Caveat', 'Comic Sans MS', cursive;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      transition: background 1.2s ease, color 0.9s ease;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-story { font-family: var(--font-serif); }
+    .font-hand { font-family: var(--font-hand); }
+
+    /* Atmospheric Page Themes */
+    body.theme-cover {
+      background: radial-gradient(circle at 50% 20%, #243152 0%, #161f38 55%, #0d1324 100%);
+      color: #eef3fb;
+    }
+
+    body.theme-morning {
+      background: radial-gradient(circle at 20% 15%, #fff9f0 0%, #f5efe6 48%, #e6eef7 100%);
+      color: #2d2926;
+    }
+
+    body.theme-sunset {
+      background: radial-gradient(circle at 50% 18%, #473957 0%, #2f2540 55%, #1d182b 100%);
+      color: #f6efe7;
+    }
+
+    body.theme-midnight {
+      background: radial-gradient(circle at 50% 10%, #151c33 0%, #0c1122 55%, #060912 100%);
+      color: #e6ecf7;
+    }
+
+    /* Storybook Card */
+    .book-card {
+      transition: background-color 1s ease, border-color 1s ease, box-shadow 1s ease;
+    }
+
+    body.theme-cover .book-card {
+      background: rgba(20, 29, 54, 0.78);
+      border: 1px solid rgba(147, 197, 253, 0.18);
+      box-shadow: 0 28px 70px -12px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(16px);
+    }
+
+    body.theme-morning .book-card {
+      background: rgba(255, 253, 249, 0.88);
+      border: 1px solid rgba(180, 165, 148, 0.28);
+      box-shadow: 0 24px 60px -15px rgba(72, 60, 48, 0.14), 0 4px 16px rgba(72, 60, 48, 0.05);
+      backdrop-filter: blur(12px);
+    }
+
+    body.theme-sunset .book-card {
+      background: rgba(36, 29, 52, 0.80);
+      border: 1px solid rgba(255, 214, 180, 0.16);
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(14px);
+    }
+
+    body.theme-midnight .book-card {
+      background: rgba(14, 20, 40, 0.82);
+      border: 1px solid rgba(148, 175, 230, 0.14);
+      box-shadow: 0 28px 70px -12px rgba(0, 0, 0, 0.74);
+      backdrop-filter: blur(16px);
+    }
+
+    /* Animations */
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-enter { animation: pageFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0.45; }
+      50% { transform: translateY(-10px) translateX(4px); opacity: 0.92; }
+    }
+    .mote { animation: floatSoft 4.2s ease-in-out infinite; }
+
+    @keyframes heartRise {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      20% { opacity: 0.95; }
+      100% { transform: translateY(-56px) scale(1.15); opacity: 0; }
+    }
+    .floating-heart {
+      animation: heartRise 1.3s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes squishBounce {
+      0% { transform: scale(1, 1); }
+      30% { transform: scale(1.12, 0.88); }
+      60% { transform: scale(0.95, 1.06); }
+      100% { transform: scale(1, 1); }
+    }
+    .squish-anim {
+      animation: squishBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center bottom;
+    }
+
+    @keyframes rainFall {
+      0% { transform: translateY(-28px); opacity: 0; }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(155px); opacity: 0; }
+    }
+    .rain-drop { animation: rainFall 1.8s linear infinite; }
+
+    @keyframes rippleOut {
+      0% { r: 2; opacity: 0.85; stroke-width: 1.8; }
+      100% { r: 24; opacity: 0; stroke-width: 0.4; }
+    }
+    .rain-ripple { animation: rippleOut 0.9s ease-out forwards; }
+
+    @keyframes heartbeatGlow {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      18% { transform: scale(1.12); opacity: 0.92; }
+      34% { transform: scale(1.03); opacity: 0.65; }
+      50% { transform: scale(1.16); opacity: 0.96; }
+      70% { transform: scale(1); opacity: 0.55; }
+    }
+    .heartbeat-active {
+      animation: heartbeatGlow 1.55s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.22); }
+    }
+    .star-twinkle {
+      animation: twinkle 2.8s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes gentleHint {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.95; }
+    }
+    .hint-pulse { animation: gentleHint 2.6s ease-in-out infinite; }
+
+    .box-lid {
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+      transform-origin: center;
+    }
+    .box-lid.opened {
+      transform: translate(-38px, -58px) rotate(-26deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="theme-cover min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 select-none">
+
+  <!-- Minimal Header (Zero Audio UI) -->
+  <header class="w-full max-w-3xl flex items-center justify-between gap-2 mb-3 sm:mb-4 px-1">
+    <button
+      type="button"
+      onclick="goToPage(0)"
+      class="text-xs sm:text-sm font-medium tracking-wide opacity-75 hover:opacity-100 transition-opacity flex items-center gap-2 px-3 py-1.5 rounded-full bg-current/5"
+      title="Return to Cover"
+    >
+      <span class="inline-block w-2.5 h-2.5 rounded-sm bg-sky-400 shadow-sm"></span>
+      <span>The Purple Hippo</span>
+    </button>
+    <span id="pageCounter" class="text-xs font-medium tracking-wider uppercase opacity-60 px-2">Cover</span>
+  </header>
+
+  <!-- Main Storybook Card -->
+  <main id="bookCard" class="book-card w-full max-w-3xl rounded-3xl p-5 sm:p-8 md:p-10 min-h-[550px] sm:min-h-[600px] flex flex-col justify-between relative overflow-hidden">
+    <div id="pageContent" class="flex-1 flex flex-col items-center justify-center w-full"></div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav id="bookNav" class="mt-6 pt-4 border-t border-current/10 flex items-center justify-between gap-3 w-full">
+      <button
+        id="prevBtn"
+        type="button"
+        onclick="prevPage()"
+        class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-current/5 hover:bg-current/10 disabled:opacity-25 disabled:pointer-events-none"
+      >
+        <span>&larr;</span>
+        <span>Back</span>
+      </button>
+
+      <div id="pageDots" class="flex items-center gap-1.5 sm:gap-2" aria-label="Page navigation"></div>
+
+      <button
+        id="nextBtn"
+        type="button"
+        onclick="nextPage()"
+        class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-sky-500/90 hover:bg-sky-500 text-white shadow-sm disabled:opacity-25 disabled:pointer-events-none"
+      >
+        <span id="nextBtnLabel">Next</span>
+        <span>&rarr;</span>
+      </button>
+    </nav>
+  </main>
+
+  <p class="mt-3 text-[11px] sm:text-xs opacity-50 text-center">
+    Use Left / Right arrow keys or swipe to turn pages &bull; Tap illustrations to interact
+  </p>
+
+  <script>
+    'use strict';
+
+    /**
+     * ============================================================================
+     * INVISIBLE AUTO-PLAYING WEB AUDIO ENGINE: "SWEET" BY CIGARETTES AFTER SEX
+     * Transcribed directly from the vocal melody & guitar backing track sheet music
+     * Key: F# Major | Tempo: 96 BPM | 6-Bar Harmonic Cycle: F#, F#, G#m, G#m, B, C#
+     * Full 88-Bar Looping Arrangement (Bars 0–87) | 25ms / 50ms Lookahead Scheduler
+     * ZERO AUDIO UI. Auto-starts on load + instantaneous unlock on first gesture.
+     * ============================================================================
+     */
+    const SweetSongEngine = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let masterBus = null;
+      let reverbNode = null;
+      let delayNode = null;
+      let rainGain = null;
+      let rainSource = null;
+
+      let initialized = false;
+      let schedulerId = null;
+      let nextStepTime = 0;
+      let currentStep16 = 0; // 0 .. (88 * 16 - 1) = 1407
+      let currentPageForRain = 0;
+      let lastLeadFreq = null;
+
+      const BPM = 96;
+      const BEAT = 60 / BPM;        // 0.625s
+      const SIXTEENTH = BEAT / 4;   // 0.15625s
+      const TOTAL_BARS = 88;
+      const TOTAL_STEPS = TOTAL_BARS * 16;
+
+      // Exact Pitch Frequencies (Hz) in F# Major
+      const P = {
+        'F#2': 92.50,  'G#2': 103.83, 'B2': 123.47,  'C#3': 138.59,
+        'D#3': 155.56, 'F3': 174.61,  'F#3': 185.00, 'G#3': 207.65,
+        'A#3': 233.08, 'B3': 246.94,  'C#4': 277.18, 'D#4': 311.13,
+        'F4': 349.23,  'F#4': 369.99, 'G#4': 415.30
+      };
+
+      // 6-Bar Harmonic Cycle Guitar Voicings (from Sheet Music Image 2)
+      const CHORDS = {
+        'F#':  { bass: P['F#2'], notes: [P['F#2'], P['C#3'], P['F#3'], P['A#3'], P['C#4'], P['F#4']], pad: [P['F#3'], P['A#3'], P['C#4'], P['F4']] },
+        'G#m': { bass: P['G#2'], notes: [P['G#2'], P['D#3'], P['G#3'], P['B3'],  P['D#4'], P['G#4']], pad: [P['G#3'], P['B3'],  P['D#4'], P['F#4']] },
+        'B':   { bass: P['B2'],  notes: [P['B2'],  P['F#3'], P['B3'],  P['D#4'], P['F#4']],           pad: [P['B3'],  P['D#4'], P['F#4']] },
+        'C#':  { bass: P['C#3'], notes: [P['C#3'], P['G#3'], P['C#4'], P['F4'],  P['G#4']],           pad: [P['C#4'], P['F4'],  P['G#4']] }
+      };
+
+      const CYCLE_6 = ['F#', 'F#', 'G#m', 'G#m', 'B', 'C#'];
+
+      function getChordForBar(bar) {
+        if (bar >= 84) return 'F#'; // Warm dreamy outro resolve
+        return CYCLE_6[bar % 6];
+      }
+
+      // Exact Strum Pattern per 4/4 Bar (Image 2): [0.0, 1.5, 2.0, 2.5, 3.0, 3.5]
+      const STRUM_EVENTS = {
+        0:  { dir: 'down', vel: 0.85, dur: 1.48 },
+        6:  { dir: 'up',   vel: 0.55, dur: 0.50 },
+        8:  { dir: 'down', vel: 0.72, dur: 0.50 },
+        10: { dir: 'up',   vel: 0.50, dur: 0.50 },
+        12: { dir: 'down', vel: 0.72, dur: 0.50 },
+        14: { dir: 'up',   vel: 0.50, dur: 0.50 }
+      };
+
+      // Vocal Melody Map: step16 -> { freq, durBeats, vel, isShimmer }
+      const MELODY_MAP = new Map();
+
+      function addBarNotes(bar, notes, vel = 0.25, isShimmer = false) {
+        for (let i = 0; i < notes.length; i++) {
+          const [beatOffset, noteName, durBeats] = notes[i];
+          const step16 = Math.round(bar * 16 + beatOffset * 4);
+          if (step16 >= 0 && step16 < TOTAL_STEPS && P[noteName]) {
+            MELODY_MAP.set(step16, { freq: P[noteName], durBeats, vel, isShimmer });
+          }
+        }
+      }
+
+      // === SECTION A — VERSE 1 (Bars 0–11) ===
+      addBarNotes(0,  [[2.5,'G#3',0.5], [3.0,'G#3',0.5], [3.5,'G#3',0.5]], 0.23);
+      addBarNotes(1,  [[1.5,'G#3',0.5], [2.0,'G#3',0.75], [2.75,'G#3',0.75]], 0.23);
+      addBarNotes(2,  [[1.0,'G#3',0.5], [1.5,'G#3',0.75], [2.5,'G#3',0.5], [3.0,'F#3',1.25]], 0.23);
+      addBarNotes(3,  [[2.0,'G#3',0.5], [2.5,'G#3',0.5], [3.0,'G#3',0.5], [3.5,'G#3',0.5]], 0.23);
+      addBarNotes(4,  [[1.5,'G#3',0.5], [2.0,'G#3',0.75], [2.75,'G#3',1.0]], 0.23);
+      addBarNotes(5,  [[1.0,'G#3',0.5], [1.5,'G#3',0.75], [2.5,'G#3',0.5], [3.0,'F#3',1.25]], 0.23);
+      addBarNotes(6,  [[2.5,'G#3',0.5], [3.0,'G#3',0.5], [3.5,'G#3',0.5]], 0.23);
+      addBarNotes(7,  [[1.5,'A#3',0.5], [2.0,'A#3',0.75], [2.75,'G#3',1.0]], 0.24);
+      addBarNotes(8,  [[1.0,'A#3',0.5], [1.5,'A#3',0.75], [2.5,'G#3',0.5], [3.0,'F#3',1.25]], 0.24);
+      addBarNotes(9,  [[2.5,'G#3',0.5], [3.0,'G#3',0.5], [3.5,'G#3',0.5]], 0.23);
+      addBarNotes(10, [[1.5,'G#3',0.5], [2.0,'G#3',0.75], [2.75,'G#3',1.0]], 0.23);
+      addBarNotes(11, [[0.5,'G#3',0.5], [1.0,'G#3',0.5], [1.5,'G#3',0.5], [2.0,'F#3',0.85], [3.0,'A#3',0.5], [3.5,'G#3',0.5]], 0.24);
+
+      // Reusable Chorus Builder (highLift = true adds the D#4-C#4-A#3-G#3 lift on "each other")
+      function addChorus(startBar, highLift, pickupVerse2) {
+        addBarNotes(startBar + 0,  [[0.0,'F#3',2.5]], 0.27);
+        addBarNotes(startBar + 1,  [[1.5,'A#3',0.5], [2.0,'G#3',0.5], [2.5,'G#3',0.5], [3.0,'G#3',0.75]], 0.25);
+        addBarNotes(startBar + 2,  [[0.0,'A#3',0.5], [0.5,'G#3',0.75], [1.25,'F#3',1.75]], 0.25);
+        addBarNotes(startBar + 3,  [[1.5,'A#3',0.5], [2.0,'G#3',0.5], [2.5,'G#3',0.5], [3.0,'G#3',0.75]], 0.25);
+        addBarNotes(startBar + 4,  [[1.0,'F#3',0.5], [1.5,'F#3',0.5], [2.0,'G#3',0.5], [2.5,'G#3',1.0]], 0.25);
+        if (highLift) {
+          addBarNotes(startBar + 5, [[0.5,'D#4',0.5], [1.0,'C#4',0.5], [1.5,'A#3',0.5], [2.0,'G#3',0.75], [3.0,'A#3',0.5], [3.5,'G#3',0.5]], 0.27);
+        } else {
+          addBarNotes(startBar + 5, [[0.5,'A#3',0.5], [1.0,'G#3',0.5], [1.5,'F#3',1.25], [3.0,'A#3',0.5], [3.5,'G#3',0.5]], 0.26);
+        }
+        addBarNotes(startBar + 6,  [[0.0,'F#3',2.25]], 0.27);
+        addBarNotes(startBar + 7,  [[1.5,'A#3',0.5], [2.0,'G#3',0.5], [2.5,'G#3',0.5], [3.0,'G#3',0.75]], 0.25);
+        addBarNotes(startBar + 8,  [[0.0,'A#3',0.5], [0.5,'G#3',0.75], [1.25,'F#3',1.5], [3.5,'F#3',0.5]], 0.25);
+        addBarNotes(startBar + 9,  [[0.0,'A#3',0.5], [0.5,'G#3',0.5], [1.0,'G#3',0.5], [1.5,'F#3',0.75], [2.5,'G#3',0.5], [3.0,'F#3',0.5]], 0.25);
+        addBarNotes(startBar + 10, [[0.0,'G#3',0.5], [0.5,'F#3',2.0]], 0.25);
+        addBarNotes(startBar + 11, [[2.5,'A#3',0.5], [3.0,'G#3',1.0]], 0.26);
+        addBarNotes(startBar + 12, [[0.0,'F#3',2.75]], 0.27);
+        if (pickupVerse2) {
+          addBarNotes(startBar + 13, [[2.5,'G#3',0.5], [3.0,'G#3',0.5], [3.5,'G#3',0.5]], 0.23);
+        }
+      }
+
+      // === SECTION B — CHORUS 1 (Bars 12–25) ===
+      addChorus(12, false, true);
+
+      // === SECTION C — VERSE 2 (Bars 26–35) ===
+      addBarNotes(26, [[1.0,'G#3',0.5], [1.5,'G#3',0.75], [2.5,'G#3',1.0]], 0.24);
+      addBarNotes(27, [[1.0,'G#3',0.5], [1.5,'G#3',0.75], [2.5,'G#3',0.5], [3.0,'F#3',1.0]], 0.24);
+      addBarNotes(28, [[1.5,'G#3',0.5], [2.0,'G#3',0.5], [2.5,'G#3',1.0]], 0.24);
+      addBarNotes(29, [[0.5,'G#3',0.5], [1.0,'G#3',0.5], [1.5,'G#3',0.75], [2.5,'G#3',0.5], [3.0,'F#3',1.0]], 0.24);
+      addBarNotes(30, [[0.0,'G#3',0.5], [0.5,'F#3',1.5], [2.5,'G#3',0.5], [3.0,'G#3',0.5], [3.5,'G#3',0.5]], 0.24);
+      addBarNotes(31, [[1.0,'A#3',0.5], [1.5,'A#3',0.75], [2.5,'G#3',1.0]], 0.25);
+      addBarNotes(32, [[0.5,'A#3',0.5], [1.0,'A#3',0.5], [1.5,'G#3',0.75], [2.5,'G#3',0.5], [3.0,'F#3',1.25]], 0.25);
+      addBarNotes(33, [[2.5,'G#3',0.5], [3.0,'G#3',0.5], [3.5,'G#3',0.5]], 0.24);
+      addBarNotes(34, [[1.0,'G#3',0.5], [1.5,'G#3',0.75], [2.5,'G#3',1.0]], 0.24);
+      addBarNotes(35, [[0.5,'G#3',0.5], [1.0,'G#3',0.5], [1.5,'G#3',0.5], [2.0,'F#3',0.75], [3.0,'A#3',0.5], [3.5,'G#3',0.5]], 0.25);
+
+      // === SECTION D — CHORUS 2 (Bars 36–48) ===
+      addChorus(36, true, false);
+
+      // === SECTION E — DREAMY INSTRUMENTAL BREAK (Bars 49–53) ===
+      addBarNotes(49, [[0.0,'C#4',2.0], [2.0,'A#3',2.0]], 0.16, true);
+      addBarNotes(50, [[0.0,'B3',2.0],  [2.0,'G#3',2.0]], 0.16, true);
+      addBarNotes(51, [[0.0,'D#4',2.0], [2.0,'B3',2.0]],  0.16, true);
+      addBarNotes(52, [[0.0,'D#4',2.0], [2.0,'C#4',2.0]], 0.16, true);
+      addBarNotes(53, [[0.0,'C#4',1.5]], 0.16, true);
+      addBarNotes(53, [[2.5,'F#3',0.5], [3.0,'A#3',0.5], [3.5,'C#4',0.5]], 0.26, false);
+
+      // === SECTION F — THE BRIDGE (Bars 54–71, 4 Emotional Repetitions) ===
+      function addBridgePhrase(startBar, peakNote, includePickupAfter) {
+        addBarNotes(startBar + 0, [[0.0, peakNote, 0.75], [1.0,'A#3',0.5], [1.5,'G#3',0.5], [2.0,'F#3',1.0], [3.25,'A#3',0.75]], 0.27);
+        addBarNotes(startBar + 1, [[0.5,'A#3',0.5], [1.0,'G#3',0.5], [1.5,'F#3',0.5], [2.0,'G#3',0.5], [2.5,'A#3',0.5], [3.0,'A#3',0.5], [3.5,'G#3',1.5]], 0.26);
+        if (includePickupAfter) {
+          addBarNotes(startBar + 3, [[2.5,'F#3',0.5], [3.0,'A#3',0.5], [3.5,'C#4',0.5]], 0.26);
+        }
+      }
+      addBridgePhrase(54, 'C#4', true);
+      addBridgePhrase(58, 'D#4', true);
+      addBridgePhrase(62, 'D#4', true);
+      addBridgePhrase(66, 'C#4', false);
+      // Soaring final "It's so" into Final Chorus
+      addBarNotes(71, [[1.5,'D#4',0.5], [2.0,'C#4',0.5], [2.5,'A#3',0.5], [3.0,'G#3',1.0]], 0.28);
+
+      // === SECTION G — FINAL CHORUS 3 & OUTRO (Bars 72–87) ===
+      addChorus(72, true, false);
+
+      // Lush 3.8-second Stereo Hall Convolution Reverb
+      function createHallReverb(audioCtx) {
+        const dur = 3.8;
+        const rate = audioCtx.sampleRate;
+        const len = Math.floor(rate * dur);
+        const buf = audioCtx.createBuffer(2, len, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < len; i++) {
+            const decay = Math.exp(-3.1 * (i / len));
+            const noise = (Math.random() * 2 - 1) * decay;
+            lp = lp * 0.82 + noise * 0.18;
+            data[i] = lp * 0.85;
+          }
+        }
+        const conv = audioCtx.createConvolver();
+        conv.buffer = buf;
+        return conv;
+      }
+
+      // 1. Clean Shimmering Dream-Pop Guitar String
+      function playGuitarString(freq, t, durSec, vel) {
+        if (!Number.isFinite(freq) || freq <= 0) return;
+        const tri = ctx.createOscillator();
+        const saw = ctx.createOscillator();
+        const sawMix = ctx.createGain();
+        const lpf = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        tri.type = 'triangle';
+        saw.type = 'sawtooth';
+        tri.frequency.setValueAtTime(freq, t);
+        saw.frequency.setValueAtTime(freq, t);
+        saw.detune.setValueAtTime(2.5, t);
+        sawMix.gain.setValueAtTime(0.24, t);
+
+        lpf.type = 'lowpass';
+        lpf.frequency.setValueAtTime(2200, t);
+        lpf.frequency.exponentialRampToValueAtTime(750, t + 0.35);
+
+        const safeVel = Math.max(0.001, vel);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(safeVel, t + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + durSec);
+
+        tri.connect(lpf);
+        saw.connect(sawMix);
+        sawMix.connect(lpf);
+        lpf.connect(gain);
+
+        gain.connect(masterBus);
+        gain.connect(delayNode);
+        gain.connect(reverbNode);
+
+        tri.start(t);
+        saw.start(t);
+        const stopT = t + durSec + 0.04;
+        tri.stop(stopT);
+        saw.stop(stopT);
+      }
+
+      function playGuitarStrum(chordName, t, dir, vel, durBeats, isSparseSwell = false) {
+        const chord = CHORDS[chordName];
+        if (!chord) return;
+        const notes = dir === 'up' ? [...chord.notes].reverse() : chord.notes;
+        const stagger = isSparseSwell ? 0.038 : (dir === 'up' ? 0.014 : 0.018);
+        const perStringVel = (isSparseSwell ? 0.042 : 0.052) * vel;
+        const durSec = Math.max(0.45, durBeats * BEAT + (isSparseSwell ? 1.1 : 0.35));
+
+        for (let i = 0; i < notes.length; i++) {
+          playGuitarString(notes[i], t + i * stagger, durSec, perStringVel);
+        }
+      }
+
+      // 2. Warm Deep P-Bass (low-passed triangle + sine sub at 280 Hz)
+      function playBass(freq, t, durBeats) {
+        if (!Number.isFinite(freq) || freq <= 0) return;
+        const durSec = durBeats * BEAT;
+        const sub = ctx.createOscillator();
+        const tri = ctx.createOscillator();
+        const triMix = ctx.createGain();
+        const lpf = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        sub.type = 'sine';
+        tri.type = 'triangle';
+        sub.frequency.setValueAtTime(freq, t);
+        tri.frequency.setValueAtTime(freq, t);
+        triMix.gain.setValueAtTime(0.45, t);
+
+        lpf.type = 'lowpass';
+        lpf.frequency.setValueAtTime(280, t);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.28, t + 0.02);
+        gain.gain.setValueAtTime(0.22, t + Math.max(0.05, durSec - 0.08));
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + durSec);
+
+        sub.connect(lpf);
+        tri.connect(triMix);
+        triMix.connect(lpf);
+        lpf.connect(gain);
+        gain.connect(masterBus);
+
+        sub.start(t);
+        tri.start(t);
+        sub.stop(t + durSec + 0.04);
+        tri.stop(t + durSec + 0.04);
+      }
+
+      // 3. Hazy Dream-Pop Synth Pad (0.8s attack, low-passed at 650 Hz)
+      function playPad(chordName, t, durSec) {
+        const chord = CHORDS[chordName];
+        if (!chord) return;
+        const lpf = ctx.createBiquadFilter();
+        lpf.type = 'lowpass';
+        lpf.frequency.setValueAtTime(650, t);
+
+        const padGain = ctx.createGain();
+        padGain.gain.setValueAtTime(0.0001, t);
+        padGain.gain.linearRampToValueAtTime(0.044, t + 0.8);
+        padGain.gain.setValueAtTime(0.042, t + Math.max(0.85, durSec - 0.35));
+        padGain.gain.exponentialRampToValueAtTime(0.0001, t + durSec + 0.3);
+
+        lpf.connect(padGain);
+        padGain.connect(reverbNode);
+        padGain.connect(masterBus);
+
+        for (let i = 0; i < chord.pad.length; i++) {
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(chord.pad[i], t);
+          osc.detune.setValueAtTime((i - 1.5) * 5.0, t);
+          osc.connect(lpf);
+          osc.start(t);
+          osc.stop(t + durSec + 0.35);
+        }
+      }
+
+      // 4. Expressive Intimate Vocal Melody Lead
+      function playVocalLead(freq, t, durBeats, vel, isShimmer) {
+        if (!Number.isFinite(freq) || freq <= 0) return;
+        const durSec = durBeats * BEAT;
+
+        const o1 = ctx.createOscillator();
+        const o2 = ctx.createOscillator();
+        const oAir = ctx.createOscillator();
+        const o2Mix = ctx.createGain();
+        const airMix = ctx.createGain();
+
+        o1.type = 'sine';
+        o2.type = 'triangle';
+        oAir.type = 'sine';
+
+        // Smooth 30ms legato glide from previous vocal note
+        const glideFrom = (lastLeadFreq && !isShimmer && Math.abs(lastLeadFreq - freq) < 160) ? lastLeadFreq : freq;
+        o1.frequency.setValueAtTime(glideFrom, t);
+        o1.frequency.exponentialRampToValueAtTime(freq, t + 0.03);
+        o2.frequency.setValueAtTime(glideFrom, t);
+        o2.frequency.exponentialRampToValueAtTime(freq, t + 0.03);
+        oAir.frequency.setValueAtTime(glideFrom * 2, t);
+        oAir.frequency.exponentialRampToValueAtTime(freq * 2, t + 0.03);
+
+        if (!isShimmer) lastLeadFreq = freq;
+
+        o2Mix.gain.setValueAtTime(0.32, t);
+        airMix.gain.setValueAtTime(isShimmer ? 0.22 : 0.16, t); // -16dB octave-up air shimmer
+
+        // Soft delayed vibrato (4.8 Hz) on sustained notes >= 0.6s
+        if (durSec >= 0.6) {
+          const vib = ctx.createOscillator();
+          const vibGain = ctx.createGain();
+          vib.type = 'sine';
+          vib.frequency.setValueAtTime(4.8, t);
+          vibGain.gain.setValueAtTime(0.0001, t);
+          vibGain.gain.linearRampToValueAtTime(0.0001, t + 0.22);
+          vibGain.gain.linearRampToValueAtTime(freq * 0.0055, t + 0.55);
+          vib.connect(vibGain);
+          vibGain.connect(o1.frequency);
+          vibGain.connect(o2.frequency);
+          vib.start(t);
+          vib.stop(t + durSec + 0.3);
+        }
+
+        // Warm formant-shaped bandpass + lowpass body
+        const lpf = ctx.createBiquadFilter();
+        lpf.type = 'lowpass';
+        lpf.frequency.setValueAtTime(1900, t);
+
+        const formant = ctx.createBiquadFilter();
+        formant.type = 'peaking';
+        formant.frequency.setValueAtTime(950, t);
+        formant.Q.setValueAtTime(1.4, t);
+        formant.gain.setValueAtTime(3.5, t);
+
+        const gain = ctx.createGain();
+        const safeVel = Math.max(0.001, vel);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(safeVel, t + 0.032);
+        gain.gain.exponentialRampToValueAtTime(safeVel * 0.72, t + Math.max(0.06, durSec * 0.78));
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + durSec + 0.24);
+
+        o1.connect(formant);
+        o2.connect(o2Mix);
+        o2Mix.connect(formant);
+        oAir.connect(airMix);
+        airMix.connect(formant);
+        formant.connect(lpf);
+        lpf.connect(gain);
+
+        gain.connect(masterBus);
+        gain.connect(delayNode);
+        gain.connect(reverbNode);
+
+        o1.start(t);
+        o2.start(t);
+        oAir.start(t);
+        const stopT = t + durSec + 0.28;
+        o1.stop(stopT);
+        o2.stop(stopT);
+        oAir.stop(stopT);
+      }
+
+      // 5. Whisper-Soft Slowcore Drums
+      function playKick(t) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(105, t);
+        osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+        gain.gain.setValueAtTime(0.13, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        osc.connect(gain);
+        gain.connect(masterBus);
+        osc.start(t);
+        osc.stop(t + 0.24);
+      }
+
+      function playBrushedSnare(t) {
+        const len = Math.floor(ctx.sampleRate * 0.16);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(980, t);
+        bp.Q.setValueAtTime(0.85, t);
+
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.036, t);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+
+        // Soft 180 Hz body
+        const body = ctx.createOscillator();
+        const bGain = ctx.createGain();
+        body.type = 'sine';
+        body.frequency.setValueAtTime(180, t);
+        body.frequency.exponentialRampToValueAtTime(125, t + 0.08);
+        bGain.gain.setValueAtTime(0.04, t);
+        bGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+
+        src.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(reverbNode);
+        nGain.connect(masterBus);
+
+        body.connect(bGain);
+        bGain.connect(masterBus);
+
+        src.start(t);
+        body.start(t);
+        body.stop(t + 0.11);
+      }
+
+      function playHiHatPulse(t) {
+        const len = Math.floor(ctx.sampleRate * 0.05);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(6800, t);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.009, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+
+        src.connect(hp);
+        hp.connect(gain);
+        gain.connect(masterBus);
+        src.start(t);
+      }
+
+      // Schedule a single 16th-note step (0..1407)
+      function scheduleStep16(step16, t) {
+        const bar = Math.floor(step16 / 16);
+        const stepInBar = step16 % 16; // 0..15 (beat = stepInBar / 4)
+        const chordName = getChordForBar(bar);
+        const chord = CHORDS[chordName];
+        const isFullBand = bar >= 12 && bar < 86;
+        const isOutroFade = bar >= 86;
+
+        // 1. HAZY DREAM-POP SYNTH PAD (on beat 0 of every bar)
+        if (stepInBar === 0) {
+          playPad(chordName, t, BEAT * 4);
+        }
+
+        // 2. WARM P-BASS: beats [0.0 (1.4), 1.5 (0.45), 2.0 (1.8)]
+        if (!isOutroFade) {
+          if (stepInBar === 0) playBass(chord.bass, t, 1.4);
+          if (stepInBar === 6) playBass(chord.bass, t, 0.45);
+          if (stepInBar === 8) playBass(chord.bass, t, 1.8);
+        } else if (stepInBar === 0) {
+          playBass(chord.bass, t, 3.6);
+        }
+
+        // 3. GUITAR BACKING TRACK (Image 2)
+        if (isFullBand) {
+          const strum = STRUM_EVENTS[stepInBar];
+          if (strum) {
+            playGuitarStrum(chordName, t, strum.dir, strum.vel, strum.dur, false);
+          }
+        } else if (stepInBar === 0) {
+          // Verse 1 (Bars 0–11) & Outro (Bars 86–87): sparse clean reverb chord swells
+          playGuitarStrum(chordName, t, 'down', 0.8, 3.8, true);
+        }
+
+        // 4. WHISPER-SOFT SLOWCORE DRUMS (from Bar 12 onward, thinning out on Bars 86–87)
+        if (isFullBand) {
+          if (stepInBar === 0 || stepInBar === 6) playKick(t);
+          if (stepInBar === 8) playBrushedSnare(t);
+          if (stepInBar % 2 === 0) playHiHatPulse(t);
+        }
+
+        // 5. EXACT VOCAL MELODY LEAD (Image 1)
+        const mel = MELODY_MAP.get(step16);
+        if (mel) {
+          playVocalLead(mel.freq, t, mel.durBeats, mel.vel, mel.isShimmer);
+        }
+      }
+
+      // 25ms interval / 50ms+ lookahead scheduler
+      function runScheduler() {
+        try {
+          if (!ctx || ctx.state !== 'running') return;
+          if (nextStepTime < ctx.currentTime - 0.2) {
+            nextStepTime = ctx.currentTime + 0.05;
+          }
+          while (nextStepTime < ctx.currentTime + 0.09) {
+            scheduleStep16(currentStep16, nextStepTime);
+            nextStepTime += SIXTEENTH;
+            currentStep16 = (currentStep16 + 1) % TOTAL_STEPS;
+          }
+        } catch (e) {}
+      }
+
+      // Soft Rain Ambience Generator (Pages 5–7 -> 0.06, Cover & Pages 1–4 -> 0.0)
+      function initRain() {
+        const len = ctx.sampleRate * 2;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const out = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99765 * b0 + w * 0.099046;
+          b1 = 0.96300 * b1 + w * 0.2965164;
+          b2 = 0.57000 * b2 + w * 1.0526913;
+          out[i] = (b0 + b1 + b2 + w * 0.1848) * 0.09;
+        }
+        rainSource = ctx.createBufferSource();
+        rainSource.buffer = buf;
+        rainSource.loop = true;
+
+        const rainBP = ctx.createBiquadFilter();
+        rainBP.type = 'bandpass';
+        rainBP.frequency.setValueAtTime(720, ctx.currentTime);
+        rainBP.Q.setValueAtTime(0.6, ctx.currentTime);
+
+        rainGain = ctx.createGain();
+        rainGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+        rainSource.connect(rainBP);
+        rainBP.connect(rainGain);
+        rainGain.connect(ctx.destination);
+        rainSource.start();
+      }
+
+      function updateRain(pageIdx) {
+        currentPageForRain = pageIdx;
+        try {
+          if (!ctx || !rainGain) return;
+          const now = ctx.currentTime;
+          const target = pageIdx >= 5 ? 0.06 : 0.0001;
+          rainGain.gain.cancelScheduledValues(now);
+          rainGain.gain.setValueAtTime(Math.max(0.0001, rainGain.gain.value), now);
+          rainGain.gain.linearRampToValueAtTime(target, now + 1.4);
+        } catch (e) {}
+      }
+
+      function startEngine() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+
+          if (!initialized) {
+            ctx = new AudioCtx();
+
+            masterGain = ctx.createGain();
+            masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+            masterGain.connect(ctx.destination);
+
+            const compressor = ctx.createDynamicsCompressor();
+            compressor.threshold.setValueAtTime(-16, ctx.currentTime);
+            compressor.knee.setValueAtTime(18, ctx.currentTime);
+            compressor.ratio.setValueAtTime(3.2, ctx.currentTime);
+            compressor.attack.setValueAtTime(0.01, ctx.currentTime);
+            compressor.release.setValueAtTime(0.22, ctx.currentTime);
+            compressor.connect(masterGain);
+
+            const lowShelf = ctx.createBiquadFilter();
+            lowShelf.type = 'lowshelf';
+            lowShelf.frequency.setValueAtTime(220, ctx.currentTime);
+            lowShelf.gain.setValueAtTime(2.5, ctx.currentTime);
+            lowShelf.connect(compressor);
+
+            masterBus = ctx.createBiquadFilter();
+            masterBus.type = 'lowpass';
+            masterBus.frequency.setValueAtTime(6200, ctx.currentTime);
+            masterBus.connect(lowShelf);
+
+            // 3.8s Stereo Hall Convolver Reverb
+            reverbNode = createHallReverb(ctx);
+            const reverbLPF = ctx.createBiquadFilter();
+            reverbLPF.type = 'lowpass';
+            reverbLPF.frequency.setValueAtTime(2200, ctx.currentTime);
+            const reverbWet = ctx.createGain();
+            reverbWet.gain.setValueAtTime(0.58, ctx.currentTime);
+            reverbNode.connect(reverbLPF);
+            reverbLPF.connect(reverbWet);
+            reverbWet.connect(masterBus);
+
+            // Dotted-Eighth Stereo Tape Delay (0.46875s, 1600Hz LPF, 0.28 feedback)
+            delayNode = ctx.createDelay(1.0);
+            delayNode.delayTime.setValueAtTime(0.46875, ctx.currentTime);
+            const delayLPF = ctx.createBiquadFilter();
+            delayLPF.type = 'lowpass';
+            delayLPF.frequency.setValueAtTime(1600, ctx.currentTime);
+            const delayFb = ctx.createGain();
+            delayFb.gain.setValueAtTime(0.28, ctx.currentTime);
+            const delayWet = ctx.createGain();
+            delayWet.gain.setValueAtTime(0.24, ctx.currentTime);
+
+            delayNode.connect(delayLPF);
+            delayLPF.connect(delayFb);
+            delayFb.connect(delayNode);
+            delayLPF.connect(delayWet);
+            delayWet.connect(reverbNode);
+            delayWet.connect(masterBus);
+
+            initRain();
+            initialized = true;
+
+            if (!schedulerId) {
+              schedulerId = setInterval(runScheduler, 25);
+            }
+          }
+
+          const onRunning = () => {
+            if (!ctx || ctx.state !== 'running') return;
+            const now = ctx.currentTime;
+            nextStepTime = now + 0.05;
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+            masterGain.gain.linearRampToValueAtTime(0.50, now + 1.1);
+            updateRain(currentPageForRain);
+          };
+
+          if (ctx.state === 'running') {
+            onRunning();
+          } else {
+            ctx.resume().then(onRunning).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      function boot() {
+        startEngine();
+        const events = ['pointerdown', 'click', 'touchstart', 'keydown'];
+        const unlock = () => {
+          startEngine();
+          if (ctx && ctx.state === 'running') {
+            events.forEach(ev => document.removeEventListener(ev, unlock, true));
+          }
+        };
+        events.forEach(ev => document.addEventListener(ev, unlock, true));
+      }
+
+      return { boot, updateRain };
+    })();
+
+    /**
+     * ============================================================================
+     * STORYBOOK STATE & NAVIGATION
+     * ============================================================================
+     */
+    const TOTAL_PAGES = 8; // Cover (0) + Pages 1..7
+    let currentPage = 0;
+
+    function createInitialState() {
+      return {
+        coverBoxOpened: false,
+        p1BoxOpened: true,
+        p2PhoneOpened: false,
+        p2NoteOpened: false,
+        p3Tab: 'vacations',
+        p4Cleared: false,
+        p5LampDimmed: false,
+        p5Ripples: [],
+        p6Holding: false,
+        p7Stars: [
+          { x: 58, y: 40, r: 1.8, delay: '0s' },
+          { x: 132, y: 28, r: 2.1, delay: '0.7s' },
+          { x: 210, y: 44, r: 1.6, delay: '1.3s' },
+          { x: 274, y: 30, r: 2.0, delay: '0.4s' }
+        ],
+        p7Dawn: 0
+      };
+    }
+
+    let state = createInitialState();
+
+    /**
+     * ============================================================================
+     * REUSABLE HAND-CRAFTED LOPSIDED STUFFED HIPPO SVG
+     * ============================================================================
+     */
+    function getHippoSVG(options = {}) {
+      const { sunglasses = false, id = '' } = options;
+      return `
+        <g ${id ? `id="${id}"` : ''}>
+          <ellipse cx="0" cy="48" rx="34" ry="8" fill="rgba(20, 24, 40, 0.14)" />
+          <ellipse cx="1" cy="18" rx="33" ry="29" fill="#9fb8d6" stroke="#6f89a8" stroke-width="2" />
+          <ellipse cx="2" cy="22" rx="19" ry="16" fill="#dce7f5" opacity="0.88" />
+          <ellipse cx="-18" cy="42" rx="11" ry="8" fill="#8ea9ca" stroke="#6f89a8" stroke-width="1.8" transform="rotate(-8 -18 42)" />
+          <ellipse cx="19" cy="42" rx="11" ry="8" fill="#8ea9ca" stroke="#6f89a8" stroke-width="1.8" transform="rotate(10 19 42)" />
+          <ellipse cx="-29" cy="14" rx="10" ry="7" fill="#9fb8d6" stroke="#6f89a8" stroke-width="1.8" transform="rotate(-24 -29 14)" />
+          <ellipse cx="30" cy="15" rx="10" ry="7" fill="#9fb8d6" stroke="#6f89a8" stroke-width="1.8" transform="rotate(20 30 15)" />
+          <!-- Left Ear (tilted/lopsided) -->
+          <ellipse cx="-22" cy="-32" rx="9" ry="11" fill="#9fb8d6" stroke="#6f89a8" stroke-width="2" transform="rotate(-34 -22 -32)" />
+          <ellipse cx="-22" cy="-31" rx="4.5" ry="6" fill="#e8c3cc" transform="rotate(-34 -22 -31)" />
+          <!-- Right Ear -->
+          <ellipse cx="20" cy="-34" rx="8.5" ry="10" fill="#9fb8d6" stroke="#6f89a8" stroke-width="2" transform="rotate(16 20 -34)" />
+          <ellipse cx="20" cy="-33" rx="4" ry="5.5" fill="#e8c3cc" transform="rotate(16 20 -33)" />
+          <ellipse cx="0" cy="-14" rx="28" ry="23" fill="#a8c1de" stroke="#6f89a8" stroke-width="2" />
+          <ellipse cx="1" cy="-3" rx="22" ry="14" fill="#bdd2ea" stroke="#6f89a8" stroke-width="1.8" />
+          <ellipse cx="-7" cy="-6" rx="2.6" ry="1.8" fill="#5e7694" />
+          <ellipse cx="9" cy="-6" rx="2.6" ry="1.8" fill="#5e7694" />
+          <path d="M -8 2 Q 1 9 10 2" fill="none" stroke="#5a6f8a" stroke-width="1.9" stroke-linecap="round" />
+          <line x1="-2" y1="5" x2="-2" y2="8" stroke="#5a6f8a" stroke-width="1.2" stroke-linecap="round" />
+          <line x1="4" y1="5" x2="4" y2="8" stroke="#5a6f8a" stroke-width="1.2" stroke-linecap="round" />
+          <ellipse cx="-18" cy="-8" rx="4.5" ry="2.6" fill="#f0a8b8" opacity="0.55" />
+          <ellipse cx="19" cy="-8" rx="4.5" ry="2.6" fill="#f0a8b8" opacity="0.55" />
+          <circle cx="-11" cy="-20" r="3.6" fill="#232938" />
+          <circle cx="-12.2" cy="-21.3" r="1.2" fill="#ffffff" />
+          <circle cx="11" cy="-19" r="3.8" fill="#232938" />
+          <circle cx="9.8" cy="-20.3" r="1.2" fill="#ffffff" />
+          <path d="M 10 -31 L 15 -27 M 14 -32 L 11 -26" stroke="#6f89a8" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
+          ${sunglasses ? `
+            <g>
+              <rect x="-20" y="-25" width="16" height="10" rx="4" fill="#1e2433" stroke="#f5c26b" stroke-width="1.5" />
+              <rect x="4" y="-25" width="16" height="10" rx="4" fill="#1e2433" stroke="#f5c26b" stroke-width="1.5" />
+              <line x1="-4" y1="-20" x2="4" y2="-20" stroke="#f5c26b" stroke-width="1.8" />
+            </g>
+          ` : ''}
+        </g>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * PAGE RENDERERS (EXACT STORY TEXT PRESERVED WORD-FOR-WORD)
+     * ============================================================================
+     */
+    function renderCover() {
+      const opened = state.coverBoxOpened;
+      return `
+        <div class="page-enter flex flex-col items-center text-center w-full max-w-lg py-2">
+          <div
+            onclick="toggleCoverBox()"
+            class="relative w-64 h-56 sm:w-72 sm:h-60 flex items-center justify-center mb-2 cursor-pointer"
+            role="button"
+            tabindex="0"
+            aria-label="Open the blue gift box"
+          >
+            <svg viewBox="0 0 280 220" class="w-full h-full overflow-visible">
+              <defs>
+                <radialGradient id="coverGlow" cx="50%" cy="55%" r="50%">
+                  <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#93c5fd" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="140" cy="122" r="96" fill="url(#coverGlow)" />
+              <circle cx="62" cy="54" r="2.6" fill="#7dd3fc" class="mote" style="animation-delay:0s" />
+              <circle cx="218" cy="48" r="2.2" fill="#f9a8d4" class="mote" style="animation-delay:1.1s" />
+              <circle cx="236" cy="112" r="2.8" fill="#fde68a" class="mote" style="animation-delay:0.6s" />
+              <circle cx="48" cy="134" r="2.0" fill="#bae6fd" class="mote" style="animation-delay:1.7s" />
+
+              <g
+                transform="translate(140, ${opened ? '96' : '130'}) scale(${opened ? '0.96' : '0.35'})"
+                style="transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease; opacity: ${opened ? '1' : '0'};"
+              >
+                ${getHippoSVG()}
+              </g>
+
+              <g transform="translate(140, 146)">
+                <ellipse cx="0" cy="42" rx="64" ry="12" fill="rgba(10, 16, 34, 0.35)" />
+                <rect x="-56" y="-12" width="112" height="54" rx="10" fill="#60a5fa" stroke="#3b82f6" stroke-width="2.5" />
+                <rect x="-11" y="-12" width="22" height="54" fill="#e0f2fe" />
+              </g>
+
+              <g class="box-lid ${opened ? 'opened' : ''}" transform="translate(140, 128)">
+                <rect x="-62" y="-12" width="124" height="22" rx="7" fill="#7cb7fc" stroke="#3b82f6" stroke-width="2.5" />
+                <rect x="-11" y="-12" width="22" height="22" fill="#e0f2fe" />
+                <path d="M 0 -12 C -22 -38 -42 -16 -12 -12" fill="#f0f9ff" stroke="#3b82f6" stroke-width="2" />
+                <path d="M 0 -12 C 22 -38 42 -16 12 -12" fill="#f0f9ff" stroke="#3b82f6" stroke-width="2" />
+                <circle cx="0" cy="-12" r="6" fill="#bae6fd" stroke="#3b82f6" stroke-width="2" />
+              </g>
+            </svg>
+          </div>
+
+          <p class="text-xs opacity-60 hint-pulse mb-3">
+            ${opened ? 'A soft little friend was waiting inside' : 'Tap the blue box to open it'}
+          </p>
+
+          <p class="text-xs uppercase tracking-[0.25em] opacity-60 mb-1.5">An Interactive Storybook</p>
+          <h1 class="font-story text-4xl sm:text-5xl font-semibold tracking-tight mb-5">The Blue Box</h1>
+
+          <button
+            type="button"
+            onclick="nextPage()"
+            class="px-7 py-3 rounded-full bg-sky-500 hover:bg-sky-400 active:scale-95 text-white font-medium text-sm sm:text-base shadow-lg shadow-sky-500/25 transition-all"
+          >
+            ${opened ? 'Begin the Story →' : 'Open the Story →'}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderPage1() {
+      const opened = state.p1BoxOpened;
+      return `
+        <div class="page-enter flex flex-col items-center w-full max-w-xl">
+          <div
+            onclick="handlePage1Tap()"
+            class="relative w-full max-w-xs sm:max-w-sm h-60 sm:h-64 flex items-center justify-center cursor-pointer mb-4"
+            role="button"
+            tabindex="0"
+            aria-label="${opened ? 'Tap the stuffed hippo to squish it' : 'Tap the blue box to open it'}"
+          >
+            <svg viewBox="0 0 300 240" class="w-full h-full overflow-visible">
+              <g
+                transform="translate(150, ${opened ? '118' : '152'}) scale(${opened ? '1.08' : '0.4'})"
+                style="transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease; opacity: ${opened ? '1' : '0'};"
+              >
+                ${getHippoSVG({ id: 'p1HippoInner' })}
+              </g>
+
+              <g transform="translate(150, 178)">
+                <ellipse cx="0" cy="38" rx="68" ry="11" fill="rgba(56, 82, 118, 0.14)" />
+                <rect x="-58" y="-14" width="116" height="50" rx="9" fill="#60a5fa" stroke="#3b82f6" stroke-width="2.4" opacity="${opened ? '0.92' : '1'}" />
+                <rect x="-11" y="-14" width="22" height="50" fill="#e0f2fe" />
+              </g>
+
+              <g class="box-lid ${opened ? 'opened' : ''}" transform="translate(150, 152)">
+                <rect x="-64" y="-14" width="128" height="22" rx="7" fill="#7cb7fc" stroke="#3b82f6" stroke-width="2.4" />
+                <rect x="-11" y="-14" width="22" height="22" fill="#e0f2fe" />
+                <path d="M 0 -14 C -22 -40 -42 -18 -12 -14" fill="#f0f9ff" stroke="#3b82f6" stroke-width="2" />
+                <path d="M 0 -14 C 22 -40 42 -18 12 -14" fill="#f0f9ff" stroke="#3b82f6" stroke-width="2" />
+                <circle cx="0" cy="-14" r="6" fill="#bae6fd" stroke="#3b82f6" stroke-width="2" />
+              </g>
+            </svg>
+            <div id="p1Hearts" class="absolute inset-0 pointer-events-none overflow-visible"></div>
+          </div>
+
+          <p class="text-xs opacity-60 hint-pulse mb-4">
+            ${opened ? 'Tap the hippo for a soft squish' : 'Tap the blue box to open it'}
+          </p>
+
+          <p class="font-story text-xl sm:text-2xl leading-relaxed text-center px-2">
+            Love comes in many shapes and sizes. This one came in a blue box, it was a cute stuffed hippo. It was imperfect, slightly lopsided yet comforting and soft.
+          </p>
+        </div>
+      `;
+    }
+
+    function renderPage2() {
+      const phoneOpen = state.p2PhoneOpened;
+      const noteOpen = state.p2NoteOpened;
+      return `
+        <div class="page-enter flex flex-col items-center w-full max-w-xl">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 w-full max-w-md mb-4">
+            <button
+              type="button"
+              onclick="togglePage2Phone()"
+              class="flex flex-col items-center p-3 rounded-2xl bg-black/[0.03] hover:bg-black/[0.06] transition-all"
+            >
+              <svg viewBox="0 0 160 190" class="w-36 h-44 sm:w-40 sm:h-48">
+                <rect x="24" y="8" width="112" height="174" rx="20" fill="#1e293b" stroke="#334155" stroke-width="3" />
+                <rect x="32" y="20" width="96" height="150" rx="12" fill="${phoneOpen ? '#f8fafc' : '#0f172a'}" style="transition: fill 0.4s ease;" />
+                <rect x="64" y="13" width="32" height="4" rx="2" fill="#475569" />
+                ${phoneOpen ? `
+                  <text x="80" y="38" text-anchor="middle" font-size="8" fill="#64748b" font-family="Inter, sans-serif">Messages</text>
+                  <rect x="39" y="52" width="82" height="58" rx="12" fill="#38bdf8" />
+                  <text x="80" y="70" text-anchor="middle" font-size="7.5" fill="#ffffff" font-family="Inter, sans-serif">“For when I’m</text>
+                  <text x="80" y="82" text-anchor="middle" font-size="7.5" fill="#ffffff" font-family="Inter, sans-serif">not around and</text>
+                  <text x="80" y="94" text-anchor="middle" font-size="7.5" fill="#ffffff" font-family="Inter, sans-serif">you miss me”</text>
+                  <text x="116" y="124" text-anchor="end" font-size="7" fill="#94a3b8" font-family="Inter, sans-serif">Delivered</text>
+                ` : `
+                  <circle cx="80" cy="88" r="16" fill="#38bdf8" opacity="0.18" />
+                  <text x="80" y="92" text-anchor="middle" font-size="14" fill="#7dd3fc">💬</text>
+                  <text x="80" y="122" text-anchor="middle" font-size="8.5" fill="#94a3b8" font-family="Inter, sans-serif">1 new message</text>
+                `}
+              </svg>
+              <span class="text-xs opacity-60 mt-1">${phoneOpen ? 'Message read' : 'Tap phone to read'}</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="togglePage2Note()"
+              class="flex flex-col items-center p-3 rounded-2xl bg-black/[0.03] hover:bg-black/[0.06] transition-all"
+            >
+              <svg viewBox="0 0 160 190" class="w-36 h-44 sm:w-40 sm:h-48">
+                ${noteOpen ? `
+                  <rect x="14" y="18" width="132" height="154" rx="6" fill="#fffbeb" stroke="#e5d5b5" stroke-width="2" />
+                  <line x1="24" y1="62" x2="136" y2="62" stroke="#f3e8cc" stroke-width="1.2" />
+                  <line x1="24" y1="90" x2="136" y2="90" stroke="#f3e8cc" stroke-width="1.2" />
+                  <line x1="24" y1="118" x2="136" y2="118" stroke="#f3e8cc" stroke-width="1.2" />
+                  <text x="80" y="56" text-anchor="middle" font-size="15" fill="#44403c" class="font-hand">“I love beng</text>
+                  <text x="80" y="84" text-anchor="middle" font-size="15" fill="#44403c" class="font-hand">big bac with u</text>
+                  <text x="80" y="112" text-anchor="middle" font-size="15" fill="#44403c" class="font-hand">and i love u”</text>
+                  <path d="M 80 144 C 76 138 69 139 71 145 C 73 150 80 154 80 154 C 80 154 87 150 89 145 C 91 139 84 138 80 144 Z" fill="#f472b6" />
+                ` : `
+                  <rect x="20" y="48" width="120" height="94" rx="6" fill="#fef3c7" stroke="#e5d5b5" stroke-width="2" />
+                  <path d="M 20 52 L 80 100 L 140 52" fill="#fde68a" stroke="#e5d5b5" stroke-width="2" />
+                  <path d="M 80 96 C 77 91 71 92 73 97 C 74 101 80 104 80 104 C 80 104 86 101 87 97 C 89 92 83 91 80 96 Z" fill="#f472b6" />
+                  <text x="80" y="130" text-anchor="middle" font-size="9" fill="#92400e" opacity="0.7" font-family="Inter, sans-serif">Folded note</text>
+                `}
+              </svg>
+              <span class="text-xs opacity-60 mt-1">${noteOpen ? 'Note unfolded' : 'Tap note to unfold'}</span>
+            </button>
+          </div>
+
+          <p class="font-story text-xl sm:text-2xl leading-relaxed text-center px-2">
+            “For when I’m not around and you miss me” read the text message. The note read “I love beng big bac with u and i love u”
+          </p>
+        </div>
+      `;
+    }
+
+    function renderPage3() {
+      const tab = state.p3Tab;
+      let sceneSVG = '';
+      let caption = '';
+
+      if (tab === 'vacations') {
+        caption = 'Vacations';
+        sceneSVG = `
+          <rect x="0" y="0" width="240" height="170" fill="#bae6fd" />
+          <circle cx="195" cy="36" r="20" fill="#fde047" />
+          <rect x="0" y="102" width="240" height="68" fill="#38bdf8" />
+          <path d="M 0 120 Q 40 112 80 120 T 160 120 T 240 120 L 240 170 L 0 170 Z" fill="#0284c7" opacity="0.35" />
+          <rect x="48" y="114" width="144" height="56" rx="10" fill="#d97706" stroke="#92400e" stroke-width="2" />
+          <rect x="102" y="104" width="36" height="12" rx="4" fill="none" stroke="#92400e" stroke-width="3" />
+          <g transform="translate(120, 102) scale(0.82)">
+            ${getHippoSVG({ sunglasses: true })}
+          </g>
+        `;
+      } else if (tab === 'work') {
+        caption = 'Work Trips';
+        sceneSVG = `
+          <rect x="0" y="0" width="240" height="170" fill="#1e293b" />
+          <rect x="18" y="16" width="84" height="64" rx="8" fill="#0f172a" stroke="#475569" stroke-width="2" />
+          <circle cx="38" cy="34" r="1.5" fill="#e2e8f0" />
+          <circle cx="72" cy="28" r="1.8" fill="#fde68a" />
+          <rect x="0" y="126" width="240" height="44" fill="#475569" />
+          <rect x="18" y="92" width="66" height="36" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
+          <rect x="22" y="96" width="58" height="28" rx="2" fill="#38bdf8" opacity="0.28" />
+          <rect x="96" y="108" width="18" height="20" rx="3" fill="#f8fafc" />
+          <circle cx="182" cy="74" r="48" fill="#fde68a" opacity="0.16" />
+          <g transform="translate(174, 114) scale(0.76)">
+            ${getHippoSVG()}
+          </g>
+        `;
+      } else {
+        caption = 'Trips to Her House';
+        sceneSVG = `
+          <rect x="0" y="0" width="240" height="170" fill="#312e81" />
+          <rect x="0" y="68" width="240" height="102" fill="#4c1d95" opacity="0.45" />
+          <polygon points="155,78 195,48 235,78" fill="#1e1b4b" />
+          <rect x="163" y="78" width="64" height="50" fill="#1e1b4b" />
+          <rect x="186" y="94" width="18" height="24" rx="2" fill="#fbbf24" />
+          <circle cx="195" cy="96" r="26" fill="#fde68a" opacity="0.22" />
+          <rect x="0" y="128" width="240" height="42" fill="#0f172a" />
+          <circle cx="52" cy="146" r="24" fill="none" stroke="#334155" stroke-width="5" />
+          <g transform="translate(132, 114) scale(0.78)">
+            ${getHippoSVG()}
+            <line x1="-26" y1="-8" x2="28" y2="38" stroke="#334155" stroke-width="6" stroke-linecap="round" />
+          </g>
+        `;
+      }
+
+      const btnClass = (key) =>
+        tab === key
+          ? 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-sky-500 text-white shadow-sm transition-all'
+          : 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-black/5 hover:bg-black/10 transition-all';
+
+      return `
+        <div class="page-enter flex flex-col items-center w-full max-w-xl">
+          <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+            <button type="button" onclick="setPage3Tab('vacations')" class="${btnClass('vacations')}">Vacations</button>
+            <button type="button" onclick="setPage3Tab('work')" class="${btnClass('work')}">Work Trips</button>
+            <button type="button" onclick="setPage3Tab('house')" class="${btnClass('house')}">Trips to Her House</button>
+          </div>
+
+          <div class="bg-white p-3 pb-5 rounded-xl shadow-lg border border-stone-200/80 mb-5 transform -rotate-1">
+            <svg viewBox="0 0 240 170" class="w-60 h-44 sm:w-72 sm:h-52 rounded-md overflow-hidden">
+              ${sceneSVG}
+            </svg>
+            <p class="font-hand text-center text-stone-600 text-lg mt-2">${caption}</p>
+          </div>
+
+          <p class="font-story text-xl sm:text-2xl leading-relaxed text-center px-2">
+            He would bring the hippo with him everywhere; on vacations, on work trips and on trips to her house he would.
+          </p>
+        </div>
+      `;
+    }
+
+    function renderPage4() {
+      const cleared = state.p4Cleared;
+      return `
+        <div class="page-enter flex flex-col items-center w-full max-w-xl">
+          <div
+            onclick="togglePage4Sky()"
+            class="w-full max-w-md rounded-2xl overflow-hidden shadow-xl cursor-pointer mb-3 border border-white/10"
+            role="button"
+            tabindex="0"
+            aria-label="Tap the clouds to clear the sky"
+          >
+            <svg viewBox="0 0 340 200" class="w-full h-auto block">
+              <defs>
+                <linearGradient id="skyStorm" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#334155" />
+                  <stop offset="100%" stop-color="#64748b" />
+                </linearGradient>
+                <linearGradient id="skySunset" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4c1d95" />
+                  <stop offset="48%" stop-color="#db2777" />
+                  <stop offset="100%" stop-color="#f59e0b" />
+                </linearGradient>
+              </defs>
+
+              <rect x="0" y="0" width="340" height="200" fill="${cleared ? 'url(#skySunset)' : 'url(#skyStorm)'}" />
+
+              ${cleared ? `
+                <circle cx="170" cy="146" r="42" fill="#fde047" opacity="0.88" />
+                <circle cx="62" cy="44" r="2" fill="#fef08a" class="star-twinkle" />
+                <circle cx="274" cy="36" r="2.2" fill="#fef08a" class="star-twinkle" style="animation-delay:0.8s" />
+                <circle cx="110" cy="76" r="1.8" fill="#fde68a" class="mote" />
+                <circle cx="242" cy="84" r="2" fill="#fde68a" class="mote" style="animation-delay:0.9s" />
+              ` : `
+                <g fill="#475569" opacity="0.85">
+                  <ellipse cx="95" cy="54" rx="46" ry="20" />
+                  <ellipse cx="132" cy="48" rx="34" ry="18" />
+                  <ellipse cx="238" cy="60" rx="48" ry="20" />
+                </g>
+                <g stroke="#cbd5e1" stroke-width="1.2" opacity="0.45">
+                  <line x1="80" y1="78" x2="74" y2="100" />
+                  <line x1="115" y1="82" x2="109" y2="104" />
+                  <line x1="225" y1="84" x2="219" y2="106" />
+                  <line x1="258" y1="80" x2="252" y2="102" />
+                </g>
+              `}
+
+              <path d="M 0 156 Q 170 132 340 156 L 340 200 L 0 200 Z" fill="#1e1b2e" />
+
+              <!-- Two Silhouettes Holding Hands -->
+              <g fill="#0f0d1a">
+                <circle cx="134" cy="126" r="12" />
+                <path d="M 116 164 C 116 142 152 142 152 164 Z" />
+                <circle cx="206" cy="128" r="11.5" />
+                <path d="M 189 164 C 189 144 223 144 223 164 Z" />
+              </g>
+              <path d="M 148 152 Q 170 158 192 152" fill="none" stroke="#0f0d1a" stroke-width="4" stroke-linecap="round" />
+
+              <g transform="translate(170, 152) scale(0.36)">
+                ${getHippoSVG()}
+              </g>
+            </svg>
+          </div>
+
+          <p class="text-xs opacity-65 hint-pulse mb-4">
+            ${cleared ? 'The sky has cleared into golden warmth' : 'Tap the clouds to clear the sky'}
+          </p>
+
+          <p class="font-story text-xl sm:text-2xl leading-relaxed text-center px-2">
+            The boy and girl had their ups and downs but at the end of the day they loved eachother no matter what.
+          </p>
+        </div>
+      `;
+    }
+
+    function renderPage5() {
+      const dimmed = state.p5LampDimmed;
+      const ripplesSVG = state.p5Ripples
+        .map(r => `<circle cx="${r.x}" cy="${r.y}" r="2" fill="none" stroke="#93c5fd" class="rain-ripple" />`)
+        .join('');
+
+      return `
+        <div class="page-enter flex flex-col items-center w-full max-w-xl">
+          <div class="w-full max-w-md rounded-2xl overflow-hidden shadow-2xl mb-3 border border-indigo-300/15">
+            <svg id="p5Svg" viewBox="0 0 340 200" class="w-full h-auto block">
+              <rect x="0" y="0" width="340" height="200" fill="#0b1021" />
+
+              <!-- Interactive Rainy Window -->
+              <g onclick="handlePage5WindowClick(event)" class="cursor-pointer">
+                <rect x="115" y="18" width="110" height="106" rx="4" fill="#131c38" stroke="#283559" stroke-width="4" />
+                <line x1="170" y1="18" x2="170" y2="124" stroke="#283559" stroke-width="3" />
+                <line x1="115" y1="71" x2="225" y2="71" stroke="#283559" stroke-width="3" />
+                <g stroke="#93c5fd" stroke-width="1.4" stroke-linecap="round" opacity="0.55">
+                  <line x1="132" y1="24" x2="128" y2="40" class="rain-drop" style="animation-delay:0s" />
+                  <line x1="154" y1="24" x2="150" y2="42" class="rain-drop" style="animation-delay:0.5s" />
+                  <line x1="186" y1="24" x2="182" y2="38" class="rain-drop" style="animation-delay:0.9s" />
+                  <line x1="208" y1="24" x2="204" y2="44" class="rain-drop" style="animation-delay:0.3s" />
+                </g>
+                ${ripplesSVG}
+              </g>
+
+              <!-- Bed & Empty Side -->
+              <rect x="20" y="148" width="210" height="52" rx="6" fill="#17203a" />
+              <rect x="34" y="136" width="54" height="18" rx="8" fill="#293556" />
+              <rect x="98" y="136" width="54" height="18" rx="8" fill="#222c4a" stroke="#3b4b75" stroke-dasharray="3 3" stroke-width="1" />
+
+              <!-- Interactive Bedside Lamp -->
+              <g onclick="togglePage5Lamp()" class="cursor-pointer">
+                <rect x="252" y="144" width="64" height="56" rx="4" fill="#141a2e" />
+                <rect x="279" y="122" width="10" height="22" fill="#334155" />
+                <polygon points="264,122 304,122 296,98 272,98" fill="${dimmed ? '#334155' : '#fbbf24'}" style="transition: fill 0.6s ease;" />
+                <circle cx="284" cy="114" r="56" fill="#fde68a" opacity="${dimmed ? '0.03' : '0.18'}" style="transition: opacity 0.6s ease;" />
+              </g>
+            </svg>
+          </div>
+
+          <p class="text-xs opacity-60 hint-pulse mb-4">
+            Tap the window to ripple the rain &bull; Tap the lamp to dim it
+          </p>
+
+          <p class="font-story text-xl sm:text-2xl leading-relaxed text-center px-2">
+            One day though, she was gone; not absent but just gone, and he knew it was his fault.
+          </p>
+        </div>
+      `;
+    }
+
+    function renderPage6() {
+      const holding = state.p6Holding;
+      return `
+        <div class="page-enter flex flex-col items-center w-full max-w-xl">
+          <div
+            onclick="togglePage6Hold()"
+            class="relative w-full max-w-xs sm:max-w-sm h-60 flex items-center justify-center cursor-pointer mb-3"
+            role="button"
+            tabindex="0"
+            aria-label="Hold the hippo closely"
+          >
+            <svg viewBox="0 0 280 220" class="w-full h-full overflow-visible">
+              <defs>
+                <radialGradient id="amberAura" cx="50%" cy="52%" r="50%">
+                  <stop offset="0%" stop-color="#f59e0b" stop-opacity="${holding ? '0.62' : '0.12'}" />
+                  <stop offset="60%" stop-color="#ea580c" stop-opacity="${holding ? '0.26' : '0.03'}" />
+                  <stop offset="100%" stop-color="#ea580c" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <circle cx="140" cy="116" r="98" fill="url(#amberAura)" class="${holding ? 'heartbeat-active' : ''}" />
+
+              ${holding ? `
+                <circle cx="88" cy="72" r="2.2" fill="#fde68a" class="mote" />
+                <circle cx="196" cy="64" r="2.5" fill="#fed7aa" class="mote" style="animation-delay:0.8s" />
+                <circle cx="204" cy="134" r="1.9" fill="#fde68a" class="mote" style="animation-delay:1.4s" />
+              ` : ''}
+
+              <g transform="translate(140, 126)">
+                <circle cx="-18" cy="-48" r="22" fill="#1e293b" />
+                <path d="M -54 54 C -54 -14 26 -14 26 54 Z" fill="#172033" />
+                <g transform="translate(16, 4) scale(${holding ? '0.84' : '0.78'})" style="transition: transform 0.5s ease;">
+                  ${getHippoSVG()}
+                </g>
+                <path d="M -36 4 C -10 26 24 24 38 8" fill="none" stroke="#1e293b" stroke-width="15" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+
+          <p class="text-xs opacity-65 hint-pulse mb-4">
+            ${holding ? 'Holding on closely through the night...' : 'Tap to hold the hippo closely'}
+          </p>
+
+          <p class="font-story text-xl sm:text-2xl leading-relaxed text-center px-2 transition-colors duration-700 ${holding ? 'text-amber-200' : ''}">
+            Through all the hurt and pain he would hold the hippo closely. “ I hope you are okay, Im trying to be okay, its hard though without you,”
+          </p>
+        </div>
+      `;
+    }
+
+    function renderPage7() {
+      const dawnOpacity = Math.min(0.7, state.p7Dawn * 0.12);
+      const starsMarkup = state.p7Stars
+        .map(s => `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="#fef3c7" class="star-twinkle" style="animation-delay:${s.delay}" />`)
+        .join('');
+
+      return `
+        <div class="page-enter flex flex-col items-center w-full max-w-xl">
+          <div
+            onclick="handlePage7SkyClick(event)"
+            class="w-full max-w-md rounded-2xl overflow-hidden shadow-2xl cursor-pointer mb-3 border border-indigo-300/15"
+            role="button"
+            tabindex="0"
+            aria-label="Tap the night sky to add stars"
+          >
+            <svg id="p7SkySvg" viewBox="0 0 340 200" class="w-full h-auto block">
+              <defs>
+                <linearGradient id="dawnGlow" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#fb7185" stop-opacity="${dawnOpacity}" />
+                  <stop offset="55%" stop-color="#f59e0b" stop-opacity="${dawnOpacity * 0.55}" />
+                  <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <rect x="0" y="0" width="340" height="200" fill="#090e1f" />
+              <rect x="0" y="0" width="340" height="200" fill="url(#dawnGlow)" />
+              ${starsMarkup}
+              <path d="M 294 34 A 16 16 0 1 0 308 54 A 12 12 0 1 1 294 34 Z" fill="#fef9c3" opacity="0.85" />
+
+              <rect x="0" y="156" width="340" height="44" fill="#11182c" />
+              <g transform="translate(152, 146)">
+                <circle cx="-18" cy="-18" r="14" fill="#1e293b" />
+                <path d="M -42 22 C -42 -4 8 -4 8 22 Z" fill="#172033" />
+                <g transform="translate(22, 0) scale(0.42)">
+                  ${getHippoSVG()}
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <p class="text-xs opacity-60 hint-pulse mb-4">
+            Tap the night sky to add stars and welcome the dawn
+          </p>
+
+          <p class="font-story text-xl sm:text-2xl leading-relaxed text-center px-2 mb-5">
+            Nothing could break the bond between the boy and the hippo on this night. For tonight she helped him survive and get through.
+          </p>
+
+          <button
+            type="button"
+            onclick="readAgain()"
+            class="px-6 py-2.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/35 text-amber-100 text-xs sm:text-sm font-medium transition-all"
+          >
+            Read Again
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * INTERACTION HANDLERS
+     * ============================================================================
+     */
+    function toggleCoverBox() {
+      state.coverBoxOpened = !state.coverBoxOpened;
+      renderPage();
+    }
+
+    function handlePage1Tap() {
+      if (!state.p1BoxOpened) {
+        state.p1BoxOpened = true;
+        renderPage();
+        return;
+      }
+      const hippo = document.getElementById('p1HippoInner');
+      if (hippo) {
+        hippo.classList.remove('squish-anim');
+        void hippo.offsetWidth;
+        hippo.classList.add('squish-anim');
+      }
+      const container = document.getElementById('p1Hearts');
+      if (container) {
+        const colors = ['#f9a8d4', '#93c5fd', '#fde68a', '#c4b5fd'];
+        for (let i = 0; i < 3; i++) {
+          const el = document.createElement('span');
+          el.textContent = '♥';
+          el.className = 'floating-heart absolute text-lg';
+          el.style.left = `${44 + Math.random() * 14}%`;
+          el.style.top = `${36 + Math.random() * 12}%`;
+          el.style.color = colors[Math.floor(Math.random() * colors.length)];
+          el.style.animationDelay = `${i * 0.12}s`;
+          container.appendChild(el);
+          setTimeout(() => el.remove(), 1450);
+        }
+      }
+    }
+
+    function togglePage2Phone() { state.p2PhoneOpened = !state.p2PhoneOpened; renderPage(); }
+    function togglePage2Note()  { state.p2NoteOpened  = !state.p2NoteOpened;  renderPage(); }
+    function setPage3Tab(tab)   { state.p3Tab = tab; renderPage(); }
+    function togglePage4Sky()   { state.p4Cleared = !state.p4Cleared; renderPage(); }
+    function togglePage5Lamp()  { state.p5LampDimmed = !state.p5LampDimmed; renderPage(); }
+    function togglePage6Hold()  { state.p6Holding = !state.p6Holding; renderPage(); }
+
+    function handlePage5WindowClick(e) {
+      const svg = document.getElementById('p5Svg');
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      const x = Math.max(120, Math.min(220, ((e.clientX - rect.left) / rect.width) * 340));
+      const y = Math.max(24, Math.min(118, ((e.clientY - rect.top) / rect.height) * 200));
+      state.p5Ripples.push({ x: Math.round(x), y: Math.round(y) });
+      if (state.p5Ripples.length > 5) state.p5Ripples.shift();
+      state.p5LampDimmed = true;
+      renderPage();
+    }
+
+    function handlePage7SkyClick(e) {
+      const svg = document.getElementById('p7SkySvg');
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      const x = Math.max(12, Math.min(328, ((e.clientX - rect.left) / rect.width) * 340));
+      const y = Math.max(12, Math.min(138, ((e.clientY - rect.top) / rect.height) * 200));
+      state.p7Stars.push({
+        x: Math.round(x),
+        y: Math.round(y),
+        r: +(1.4 + Math.random() * 1.4).toFixed(1),
+        delay: `${(Math.random() * 2).toFixed(1)}s`
+      });
+      state.p7Dawn = Math.min(6, state.p7Dawn + 1);
+      renderPage();
+    }
+
+    function readAgain() {
+      state = createInitialState();
+      goToPage(0);
+    }
+
+    /**
+     * ============================================================================
+     * CORE PAGE RENDERING & THEME MANAGEMENT
+     * ============================================================================
+     */
+    function applyTheme(pageIdx) {
+      const body = document.body;
+      body.classList.remove('theme-cover', 'theme-morning', 'theme-sunset', 'theme-midnight');
+      if (pageIdx === 0) body.classList.add('theme-cover');
+      else if (pageIdx <= 3) body.classList.add('theme-morning');
+      else if (pageIdx === 4) body.classList.add('theme-sunset');
+      else body.classList.add('theme-midnight');
+    }
+
+    function renderDots() {
+      const dotsEl = document.getElementById('pageDots');
+      if (!dotsEl) return;
+      let html = '';
+      for (let i = 0; i < TOTAL_PAGES; i++) {
+        const active = i === currentPage;
+        html += `
+          <button
+            type="button"
+            onclick="goToPage(${i})"
+            aria-label="${i === 0 ? 'Cover' : 'Page ' + i}"
+            class="h-2 rounded-full transition-all ${active ? 'w-6 bg-sky-400' : 'w-2 bg-current opacity-25 hover:opacity-50'}"
+          ></button>
+        `;
+      }
+      dotsEl.innerHTML = html;
+    }
+
+    function renderPage() {
+      applyTheme(currentPage);
+      SweetSongEngine.updateRain(currentPage);
+
+      const contentEl = document.getElementById('pageContent');
+      const counterEl = document.getElementById('pageCounter');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const nextLabel = document.getElementById('nextBtnLabel');
+
+      counterEl.textContent = currentPage === 0 ? 'Cover' : `Page ${currentPage} of ${TOTAL_PAGES - 1}`;
+      prevBtn.disabled = currentPage === 0;
+      nextBtn.disabled = currentPage === TOTAL_PAGES - 1;
+      nextLabel.textContent = currentPage === 0 ? 'Begin' : 'Next';
+
+      const renderers = [
+        renderCover,
+        renderPage1,
+        renderPage2,
+        renderPage3,
+        renderPage4,
+        renderPage5,
+        renderPage6,
+        renderPage7
+      ];
+
+      contentEl.innerHTML = renderers[currentPage]();
+      renderDots();
+    }
+
+    function goToPage(index) {
+      if (index < 0 || index >= TOTAL_PAGES) return;
+      currentPage = index;
+      renderPage();
+    }
+
+    function nextPage() {
+      if (currentPage < TOTAL_PAGES - 1) {
+        currentPage++;
+        renderPage();
+      }
+    }
+
+    function prevPage() {
+      if (currentPage > 0) {
+        currentPage--;
+        renderPage();
+      }
+    }
+
+    // Keyboard & Touch Swipe Navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (dx < -55) nextPage();
+      if (dx > 55) prevPage();
+    }, { passive: true });
+
+    // Initialize Storybook & Invisible Auto-Playing Synthesizer
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPage();
+      SweetSongEngine.boot();
+    });
+  </script>
+</body>
+</html>
